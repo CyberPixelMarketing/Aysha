@@ -254,6 +254,11 @@ html[dir=rtl] .badge b{font-family:var(--font-body);font-size:1.3rem}
 html[dir=rtl] .badge small{letter-spacing:0;font-size:.8rem}
 .badge.b1{top:8%;inset-inline-start:-6px}
 .badge.b2{bottom:12%;inset-inline-end:-6px}
+.hero-media img.pcc-badge{position:absolute;z-index:3;aspect-ratio:auto;object-fit:contain;border-radius:0;box-shadow:none;top:6%;inset-inline-start:-14px;width:118px;height:auto;filter:drop-shadow(0 16px 28px rgba(0,0,0,.45))}
+.creds-pcc{display:flex;align-items:center;gap:1rem;margin-bottom:1rem}
+.creds-pcc img{width:92px;height:auto;flex:none}
+.creds .creds-pcc h4{margin:0}
+@media(max-width:460px){.hero-media img.pcc-badge{width:88px;inset-inline-start:0}}
 .hero-text{text-align:center}
 .eyebrow{display:inline-flex;align-items:center;gap:.6rem;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-2);font-weight:700;margin-bottom:1.2rem;flex-wrap:wrap;justify-content:center}
 html[dir=rtl] .eyebrow{letter-spacing:0;font-size:.9rem}
@@ -591,6 +596,7 @@ html[dir=rtl] .ft h4{letter-spacing:0;font-size:.95rem}
       <div class="frame"></div>
       <img src="hero.png" alt="Dr. Aysha AlBusmait" width="460" height="530" fetchpriority="high">
       <div class="fade"></div>
+      <img class="pcc-badge" src="pcc-badge.png" width="400" height="400" alt="ICF PCC, Professional Certified Coach badge">
       <div class="badge b2"><b data-i18n="badge2">30+</b><small data-i18n="badge2s">Years of Leadership</small></div>
     </div>
     <div class="hero-text">
@@ -647,7 +653,7 @@ html[dir=rtl] .ft h4{letter-spacing:0;font-size:.95rem}
         </div>
       </div>
       <div class="creds reveal">
-        <h4 data-i18n="cred_h">Credentials &amp; experience</h4>
+        <div class="creds-pcc"><img src="pcc-badge.png" width="400" height="400" loading="lazy" alt="ICF PCC, Professional Certified Coach badge"><h4 data-i18n="cred_h">Credentials &amp; experience</h4></div>
         <div class="chips">
           <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12l4 4L19 6"/></svg><span data-i18n="cred1">ICF PCC Credential</span></span>
           <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12l4 4L19 6"/></svg><span data-i18n="cred2">Coaching Supervision Qualification</span></span>
@@ -1105,7 +1111,7 @@ html[dir=rtl] .ft h4{letter-spacing:0;font-size:.95rem}
     <div class="ft-grid">
       <div class="ft-brand">
         <b data-i18n="brand_name">Dr. Aysha AlBusmait</b>
-        <p data-i18n="ft_tag">Leadership &amp; Organizational Excellence Expert · PCC Coach · Coaching Supervisor. Supporting leaders, coaches and organizations to move from knowledge to practice, from readiness to excellence.</p>
+        <p data-i18n="ft_tag">Leadership &amp; Organizational Excellence Expert · ICF PCC Coach · Coaching Supervisor. Supporting leaders, coaches and organizations to move from knowledge to practice, from readiness to excellence.</p>
       </div>
       <div class="ft">
         <h4 data-i18n="ft_links">Explore</h4>
@@ -1303,7 +1309,7 @@ var I18N = {
   news_p:'مقالات أصلية بقلم د. عائشة في الكوتشينج والإشراف المهني والقيادة والتميز المؤسسي، تُنشر على لينكد إن وتُجمع في صفحة المقالات.',
   news_cta1:'تصفح المقالات', news_cta2:'تابع النشرة على لينكد إن',
   ci_wa:'واتساب للأعمال', ci_email:'البريد الإلكتروني', ci_loc:'الموقع',
-  ft_tag:'خبيرة القيادة والتميز المؤسسي · كوتش PCC · مشرفة كوتشينج. أساعد القيادات والكوتشز والمؤسسات على الانتقال من المعرفة إلى التطبيق، ومن الجاهزية إلى التميز.',
+  ft_tag:'خبيرة القيادة والتميز المؤسسي · كوتش ICF PCC · مشرفة كوتشينج. أساعد القيادات والكوتشز والمؤسسات على الانتقال من المعرفة إلى التطبيق، ومن الجاهزية إلى التميز.',
   ft_links:'استكشف', ft_pillars:'المسارات', ft_contact:'تواصل', ft_rights:'جميع الحقوق محفوظة.',
   /* أسماء العناصر لرسائل واتساب التي ليس لها نص في الصفحة | WhatsApp item names not shown on page */
   sup_ind:'الإشراف الفردي على الكوتشينج', sup_grp:'الإشراف الجماعي على الكوتشينج', sp_item:'دعوة للتحدث / مشاركة إعلامية'
