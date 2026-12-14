@@ -6,8 +6,8 @@
    site automatically, so a new article is live in about a minute.
 
    Settings (Vercel → Project "aysha" → Settings → Environment Variables):
-     ADMIN_USER      the admin username
-     ADMIN_PASSWORD  the admin password
+     ADMIN_USER      optional, overrides the fixed username below
+     ADMIN_PASSWORD  optional, overrides the fixed password below
      GITHUB_TOKEN    a GitHub fine-grained token with "Contents: Read and write"
                      on CyberPixelMarketing/Aysha only
      GITHUB_REPO     optional, default "CyberPixelMarketing/Aysha"
@@ -17,6 +17,10 @@
    GitHub، ثم يعيد Vercel نشر الموقع تلقائياً خلال دقيقة تقريباً.
 ============================================================================ */
 const crypto = require('crypto');
+
+/* Fixed admin login (can be overridden by ADMIN_USER / ADMIN_PASSWORD in Vercel) */
+const ADMIN_USER = process.env.ADMIN_USER || 'adminuser';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin@1144';
 
 const REPO = process.env.GITHUB_REPO || 'CyberPixelMarketing/Aysha';
 const BRANCH = process.env.GITHUB_BRANCH || 'main';
@@ -73,17 +77,17 @@ function clean(s, max) { return String(s || '').replace(/\s+/g, ' ').trim().slic
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'POST only' });
-  if (!process.env.ADMIN_USER || !process.env.ADMIN_PASSWORD || !process.env.GITHUB_TOKEN) {
-    return send(res, 500, { ok: false, error: 'Admin is not set up yet: add ADMIN_USER, ADMIN_PASSWORD and GITHUB_TOKEN in Vercel.' });
-  }
   let b;
   try { b = await body(req); } catch (e) { return send(res, 400, { ok: false, error: 'Bad request' }); }
 
-  const okUser = same(b.user, process.env.ADMIN_USER);
-  const okPass = same(b.password, process.env.ADMIN_PASSWORD);
+  const okUser = same(b.user, ADMIN_USER);
+  const okPass = same(b.password, ADMIN_PASSWORD);
   if (!(okUser && okPass)) {
     await new Promise(r => setTimeout(r, 1200)); /* slow down password guessing */
     return send(res, 401, { ok: false, error: 'Wrong username or password' });
+  }
+  if (!process.env.GITHUB_TOKEN) {
+    return send(res, 500, { ok: false, error: 'Saving is not set up yet: add GITHUB_TOKEN in Vercel (see api/admin.js).' });
   }
 
   try {
