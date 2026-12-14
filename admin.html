@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Articles Admin | Dr. Aysha AlBusmait</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#16264E;--navy-deep:#0B1530;--gold:#C9A34F;--gold-2:#E4CB8B;--gold-text:#8A6A22;--ivory:#FAF7F0;--ink:#1D2333;--muted:#5D6475;--line:#E6DFCF;--red:#B3261E;--green:#1E7B48}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Cairo',system-ui,sans-serif;background:var(--ivory);color:var(--ink);line-height:1.6}
+header{background:var(--navy-deep);color:#fff;padding:18px 0}
+.wrap{width:min(760px,100% - 2rem);margin:0 auto}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+header b{font-size:1.1rem}
+header small{display:block;color:var(--gold-2);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
+header a{color:#fff;font-size:.9rem;text-decoration:none;border:1px solid rgba(255,255,255,.35);padding:.4rem .9rem;border-radius:999px}
+main{padding:32px 0 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 20px 40px -30px rgba(11,21,48,.35);margin-bottom:24px}
+h1{font-size:1.5rem;margin:0 0 .3rem;color:var(--navy)}
+h2{font-size:1.2rem;margin:0 0 1rem;color:var(--navy)}
+p.note{color:var(--muted);margin:0 0 1.2rem;font-size:.95rem}
+label{display:block;font-weight:700;font-size:.92rem;margin:14px 0 6px}
+label span{font-weight:400;color:var(--muted)}
+input,textarea{width:100%;font:inherit;padding:.75rem .9rem;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus{outline:none;border-color:var(--gold)}
+textarea{min-height:96px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:600px){.row{grid-template-columns:1fr}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;font:inherit;font-weight:800;border:0;border-radius:999px;padding:.8rem 1.6rem;cursor:pointer;background:var(--gold);color:var(--navy-deep)}
+.btn:hover{background:var(--gold-2)}
+.btn[disabled]{opacity:.6;cursor:wait}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.msg{margin-top:14px;font-weight:600;font-size:.95rem;min-height:1.4em}
+.msg.err{color:var(--red)}.msg.ok{color:var(--green)}
+.preview{margin-top:10px;display:none;border-radius:12px;overflow:hidden;border:1px solid var(--line);max-width:320px}
+.preview img{width:100%;display:block}
+.list .item{display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.list .item:first-child{border-top:0}
+.list .item img,.list .item .noimg{width:96px;height:54px;object-fit:cover;border-radius:8px;background:var(--navy);flex:none}
+.list .item .t{flex:1;min-width:0}
+.list .item .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list .item .t small{color:var(--muted)}
+.del{background:none;border:1.5px solid #E8C4C1;color:var(--red);border-radius:999px;padding:.35rem .9rem;font:inherit;font-weight:700;cursor:pointer;flex:none}
+.empty{color:var(--muted)}
+.hide{display:none!important}
+[dir=auto]{unicode-bidi:plaintext}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div><small>Articles admin · لوحة المقالات</small><b>Dr. Aysha AlBusmait</b></div><a href="articles.html">View Articles page</a></div></header>
+<main><div class="wrap">
+
+  <!-- LOGIN -->
+  <section class="card" id="loginCard">
+    <h1>Sign in · تسجيل الدخول</h1>
+    <p class="note">Sign in to add or remove articles on the Articles page.</p>
+    <form id="loginForm" autocomplete="on">
+      <label for="user">Username · اسم المستخدم</label>
+      <input id="user" name="username" autocomplete="username" required>
+      <label for="pass">Password · كلمة المرور</label>
+      <input id="pass" name="password" type="password" autocomplete="current-password" required>
+      <div style="margin-top:20px"><button class="btn" id="loginBtn">Sign in</button></div>
+      <div class="msg" id="loginMsg" role="status"></div>
+    </form>
+  </section>
+
+  <!-- ADD -->
+  <section class="card hide" id="addCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem">
+      <h2 style="margin:0">Add a new article · إضافة مقال</h2>
+      <button class="btn ghost" id="logoutBtn" type="button">Sign out</button>
+    </div>
+    <form id="addForm">
+      <label for="title">Title · العنوان</label>
+      <input id="title" dir="auto" maxlength="200" required>
+      <label for="excerpt">Short summary · مقتطف <span><bdi>(2–3 lines)</bdi></span></label>
+      <textarea id="excerpt" dir="auto" maxlength="600"></textarea>
+      <label for="url">LinkedIn article link · رابط المقال</label>
+      <input id="url" type="url" placeholder="https://www.linkedin.com/pulse/..." dir="ltr">
+      <div class="row">
+        <div>
+          <label for="date">Date · التاريخ</label>
+          <input id="date" type="date">
+        </div>
+        <div>
+          <label for="image">Image · الصورة <span>(JPG/PNG)</span></label>
+          <input id="image" type="file" accept="image/jpeg,image/png,image/webp">
+        </div>
+      </div>
+      <div class="preview" id="preview"><img alt=""></div>
+      <div style="margin-top:22px"><button class="btn" id="addBtn">Publish article</button></div>
+      <div class="msg" id="addMsg" role="status"></div>
+    </form>
+  </section>
+
+  <!-- LIST -->
+  <section class="card hide" id="listCard">
+    <h2>Articles added here · المقالات المضافة</h2>
+    <p class="note">New articles appear on the site about 1 minute after publishing. The original 8 articles are part of the page itself and are not listed here.</p>
+    <div class="list" id="list"></div>
+  </section>
+
+</div></main>
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var creds=null, imageData=null;
+  try{ var s=sessionStorage.getItem('aysha_admin'); if(s) creds=JSON.parse(s); }catch(e){}
+
+  function api(payload){
+    payload.user=creds.user; payload.password=creds.password;
+    return fetch('/api/admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)})
+      .then(function(r){return r.json().catch(function(){return {ok:false,error:'Server error ('+r.status+')'}})});
+  }
+  function msg(el,text,kind){ el.textContent=text||''; el.className='msg'+(kind?' '+kind:''); }
+  function showAdmin(list){
+    $('#loginCard').classList.add('hide'); $('#addCard').classList.remove('hide'); $('#listCard').classList.remove('hide');
+    renderList(list||[]);
+  }
+  function renderList(list){
+    var box=$('#list'); box.innerHTML='';
+    if(!list.length){ box.innerHTML='<p class="empty">No articles added yet.</p>'; return; }
+    list.forEach(function(a){
+      var it=document.createElement('div'); it.className='item';
+      var pic;
+      if(a.img){ pic=document.createElement('img'); pic.src=a.img; pic.alt=''; } else { pic=document.createElement('div'); pic.className='noimg'; }
+      var t=document.createElement('div'); t.className='t';
+      var b=document.createElement('b'); b.textContent=a.title; b.dir='auto';
+      var sm=document.createElement('small'); sm.textContent=a.date||'';
+      t.appendChild(b); t.appendChild(sm);
+      var d=document.createElement('button'); d.className='del'; d.type='button'; d.textContent='Delete';
+      d.onclick=function(){
+        if(d.dataset.sure!=='1'){ d.dataset.sure='1'; d.textContent='Click again to delete'; setTimeout(function(){d.dataset.sure='';d.textContent='Delete'},4000); return; }
+        d.disabled=true; d.textContent='Deleting…';
+        api({action:'delete',id:a.id}).then(function(r){
+          if(r.ok){ renderList(r.articles); msg($('#addMsg'),'Deleted. The site updates in about a minute.','ok'); }
+          else { d.disabled=false; d.textContent='Delete'; msg($('#addMsg'),r.error,'err'); }
+        });
+      };
+      it.appendChild(pic); it.appendChild(t); it.appendChild(d); box.appendChild(it);
+    });
+  }
+
+  $('#loginForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    creds={user:$('#user').value.trim(),password:$('#pass').value};
+    $('#loginBtn').disabled=true; msg($('#loginMsg'),'Signing in…');
+    api({action:'login'}).then(function(r){
+      $('#loginBtn').disabled=false;
+      if(r.ok){ try{sessionStorage.setItem('aysha_admin',JSON.stringify(creds))}catch(e){} msg($('#loginMsg'),''); showAdmin(r.articles); }
+      else { creds=null; msg($('#loginMsg'),r.error||'Sign in failed','err'); }
+    }).catch(function(){ $('#loginBtn').disabled=false; msg($('#loginMsg'),'Could not reach the server','err'); });
+  });
+  $('#logoutBtn').addEventListener('click',function(){
+    try{sessionStorage.removeItem('aysha_admin')}catch(e){} location.reload();
+  });
+
+  /* Resize the chosen image in the browser (max 1200 px wide, JPEG) */
+  $('#image').addEventListener('change',function(){
+    imageData=null; var f=this.files[0]; var pv=$('#preview');
+    if(!f){ pv.style.display='none'; return; }
+    var rd=new FileReader();
+    rd.onload=function(){
+      var im=new Image();
+      im.onload=function(){
+        var w=Math.min(1200,im.naturalWidth), h=Math.round(im.naturalHeight*w/im.naturalWidth);
+        var c=document.createElement('canvas'); c.width=w; c.height=h;
+        var g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,w,h); g.drawImage(im,0,0,w,h);
+        imageData=c.toDataURL('image/jpeg',0.85);
+        pv.querySelector('img').src=imageData; pv.style.display='block';
+      };
+      im.src=rd.result;
+    };
+    rd.readAsDataURL(f);
+  });
+
+  $('#date').value=new Date().toISOString().slice(0,10);
+
+  $('#addForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var btn=$('#addBtn'); btn.disabled=true; msg($('#addMsg'),'Publishing…');
+    api({action:'add',article:{
+      title:$('#title').value, excerpt:$('#excerpt').value, url:$('#url').value.trim(), date:$('#date').value,
+      image: imageData?{data:imageData}:null
+    }}).then(function(r){
+      btn.disabled=false;
+      if(r.ok){
+        $('#addForm').reset(); imageData=null; $('#preview').style.display='none';
+        $('#date').value=new Date().toISOString().slice(0,10);
+        renderList(r.articles);
+        msg($('#addMsg'),'Published ✓ It will appear on the Articles page in about a minute.','ok');
+      } else msg($('#addMsg'),r.error||'Could not publish','err');
+    }).catch(function(){ btn.disabled=false; msg($('#addMsg'),'Could not reach the server','err'); });
+  });
+
+  if(creds){ api({action:'login'}).then(function(r){ if(r.ok) showAdmin(r.articles); else { creds=null; try{sessionStorage.removeItem('aysha_admin')}catch(e){} } }); }
+})();
+</script>
+</body>
+</html>

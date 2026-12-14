@@ -19,13 +19,12 @@
    │     افتح قائمة ARTICLES أسفل الصفحة، انسخ كتلة { … } واحدة، والصقها في      │
    │     أعلى القائمة، ثم عدّل الصورة والعنوان والمقتطف والرابط والتاريخ.          │
    │                                                                          │
-   │  3) AUTOMATIC SYNC WITH LINKEDIN | المزامنة التلقائية مع لينكد إن:       │
-   │     Set up the included "linkedin-newsletter-sync.gs" script (10 min,     │
-   │     steps inside it) and paste its URL in CONFIG.feedUrl. New newsletter  │
-   │     editions then appear here daily at 9:00, and the refresh button      │
-   │     syncs on demand. Articles listed in ARTICLES always stay.            │
-   │     جهّز سكربت المزامنة المرفق وضع رابطه في CONFIG.feedUrl، فتظهر         │
-   │     الإصدارات الجديدة تلقائياً يومياً الساعة 9:00، ويزامن زر التحديث فوراً. │
+   │  3) ADD ARTICLES FROM THE ADMIN PAGE | إضافة المقالات من لوحة التحكم:    │
+   │     Open /admin.html (small lock icon in the footer), sign in, fill the   │
+   │     form and click Publish. Articles are saved in articles.json in this   │
+   │     repo (no database) and appear on the site in about a minute.          │
+   │     افتح /admin.html (أيقونة القفل الصغيرة أسفل الصفحة)، سجّل الدخول،      │
+   │     املأ النموذج واضغط نشر. يظهر المقال خلال دقيقة تقريباً.                │
    └──────────────────────────────────────────────────────────────────────────┘
 ============================================================================ -->
 <meta charset="UTF-8">
@@ -172,6 +171,10 @@ body.has-embed .agrid,body.has-embed .empty,body.has-embed #refreshBtn,body.has-
 .rstatus.ok .dot{background:#5BD38A}
 .rstatus.warn .dot{background:#F0B45B}
 .rstatus:empty{display:none}
+#refreshBtn,#rstatus{display:none!important}
+.admin-link{opacity:.35;color:inherit;display:inline-grid;place-items:center;width:28px;height:28px}
+.admin-link:hover{opacity:.8}
+.admin-link svg{width:14px;height:14px}
 .acard.is-new{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,163,79,.25)}
 .acard .newtag{position:absolute;top:.8rem;inset-inline-start:.8rem;background:var(--gold);color:var(--navy-deep);font-size:.72rem;font-weight:800;padding:.25rem .65rem;border-radius:999px;letter-spacing:.06em;text-transform:uppercase}
 html[dir=rtl] .acard .newtag{letter-spacing:0;font-size:.8rem}
@@ -270,6 +273,7 @@ footer a{color:var(--gold-2);font-weight:600}
     <span>© <span data-year>2026</span> <span data-i18n="brand_name">Dr. Aysha AlBusmait</span>. <span data-i18n="rights">All rights reserved.</span></span>
     <div class="fsoc">
       <a href="#" data-social="linkedin" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.9 8.5H3.5V21h3.4zM5.2 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM21 13.4c0-3.6-2-5.2-4.6-5.2-1.9 0-3 1-3.6 1.8V8.5h-3.4V21h3.4v-6.6c0-1.7.6-3 2.3-3 1.6 0 2.1 1.2 2.1 3V21H21z"/></svg></a>
+      <a class="admin-link" href="admin.html" rel="nofollow" aria-label="Admin" title="Admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></a>
       <a href="#" data-social="instagram" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
     </div>
   </div>
@@ -301,7 +305,7 @@ var CONFIG = {
      ضع هنا رابط Web app الخاص بسكربت المزامنة (ينتهي بـ /exec). بعدها تظهر
      إصدارات النشرة الجديدة تلقائياً كل صباح الساعة 9:00، وزر «تحقق من
      المقالات الجديدة» يزامن فوراً. خطوات الإعداد مكتوبة أعلى ملف السكربت.   */
-  feedUrl : '',
+  feedUrl : 'articles.json',
 
   /* Alternative (manual list): a Google Sheet published to the web as CSV
      with the columns date | title | excerpt | url | img. Used only when
