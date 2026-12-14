@@ -99,7 +99,7 @@ textarea{min-height:96px;resize:vertical}
   <!-- LIST -->
   <section class="card hide" id="listCard">
     <h2>Articles added here · المقالات المضافة</h2>
-    <p class="note">New articles appear on the site about 1 minute after publishing. The original 8 articles are part of the page itself and are not listed here.</p>
+    <p class="note">New articles appear on the site right away. The original 8 articles are part of the page itself and are not listed here.</p>
     <div class="list" id="list"></div>
   </section>
 
@@ -136,7 +136,7 @@ textarea{min-height:96px;resize:vertical}
         if(d.dataset.sure!=='1'){ d.dataset.sure='1'; d.textContent='Click again to delete'; setTimeout(function(){d.dataset.sure='';d.textContent='Delete'},4000); return; }
         d.disabled=true; d.textContent='Deleting…';
         api({action:'delete',id:a.id}).then(function(r){
-          if(r.ok){ renderList(r.articles); msg($('#addMsg'),'Deleted. The site updates in about a minute.','ok'); }
+          if(r.ok){ renderList(r.articles); msg($('#addMsg'),'Deleted from the Articles page.','ok'); }
           else { d.disabled=false; d.textContent='Delete'; msg($('#addMsg'),r.error,'err'); }
         });
       };
@@ -191,7 +191,7 @@ textarea{min-height:96px;resize:vertical}
         $('#addForm').reset(); imageData=null; $('#preview').style.display='none';
         $('#date').value=new Date().toISOString().slice(0,10);
         renderList(r.articles);
-        msg($('#addMsg'),'Published ✓ It will appear on the Articles page in about a minute.','ok');
+        msg($('#addMsg'),'Published ✓ It is now on the Articles page.','ok');
       } else msg($('#addMsg'),r.error||'Could not publish','err');
     }).catch(function(){ btn.disabled=false; msg($('#addMsg'),'Could not reach the server','err'); });
   });

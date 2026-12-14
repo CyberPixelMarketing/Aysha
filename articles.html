@@ -21,10 +21,10 @@
    │                                                                          │
    │  3) ADD ARTICLES FROM THE ADMIN PAGE | إضافة المقالات من لوحة التحكم:    │
    │     Open /admin.html (small lock icon in the footer), sign in, fill the   │
-   │     form and click Publish. Articles are saved in articles.json in this   │
-   │     repo (no database) and appear on the site in about a minute.          │
+   │     form and click Publish. Articles are saved as files in the            │
+   │     Vercel Blob store (no database) and appear on the site right away.   │
    │     افتح /admin.html (أيقونة القفل الصغيرة أسفل الصفحة)، سجّل الدخول،      │
-   │     املأ النموذج واضغط نشر. يظهر المقال خلال دقيقة تقريباً.                │
+   │     املأ النموذج واضغط نشر. يظهر المقال على الموقع مباشرة.                  │
    └──────────────────────────────────────────────────────────────────────────┘
 ============================================================================ -->
 <meta charset="UTF-8">
@@ -305,7 +305,7 @@ var CONFIG = {
      ضع هنا رابط Web app الخاص بسكربت المزامنة (ينتهي بـ /exec). بعدها تظهر
      إصدارات النشرة الجديدة تلقائياً كل صباح الساعة 9:00، وزر «تحقق من
      المقالات الجديدة» يزامن فوراً. خطوات الإعداد مكتوبة أعلى ملف السكربت.   */
-  feedUrl : 'articles.json',
+  feedUrl : '/api/articles',
 
   /* Alternative (manual list): a Google Sheet published to the web as CSV
      with the columns date | title | excerpt | url | img. Used only when
