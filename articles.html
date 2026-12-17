@@ -152,6 +152,8 @@ main{flex:1}
 .acard time{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-text);font-weight:700}
 html[dir=rtl] .acard time{letter-spacing:0;font-size:.85rem}
 .acard h3{font-size:1.15rem;margin:.45rem 0 .5rem;font-family:var(--font-body);font-weight:700;line-height:1.45}
+.acard h3 .ln{display:block;text-align:start}
+.acard h3 .ln+.ln{margin-top:.25rem;font-size:.9em;font-weight:600;opacity:.85}
 .acard p{font-size:.92rem;color:var(--muted);flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .acard .read{display:inline-flex;align-items:center;gap:.5rem;margin-top:1rem;font-weight:700;font-size:.9rem;color:var(--navy)}
 .acard .read svg{width:16px;height:16px;transition:.3s}
@@ -512,6 +514,43 @@ var RF = {
     try{return new Intl.DateTimeFormat(lang==='ar'?'ar-AE':'en-GB',{day:'numeric',month:'long',year:'numeric'}).format(dt)}catch(e){return d}
   }
   var CURRENT=[], NEWURLS={};
+  /* ---------- Arabic + English in one text ----------
+     Each Arabic stretch and each English stretch is shown in its own
+     direction, so punctuation such as ? and ؟ stays with its own words.
+     A bilingual title ("Arabic title  English title") becomes two lines. */
+  var AR_RE=/[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]/, LA_RE=/[A-Za-z]/;
+  function bidiText(el, text){
+    text=String(text||'');
+    if(!(AR_RE.test(text) && LA_RE.test(text))){ el.textContent=text; return; }
+    /* the paragraph reads in the direction of the language most of it is in */
+    var nAr=(text.match(/[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]/g)||[]).length,
+        nLa=(text.match(/[A-Za-z]/g)||[]).length;
+    el.dir=nAr>=nLa?'rtl':'ltr';
+    var re=/([؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿][^A-Za-z]*)|([A-Za-z][^؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]*)|([^A-Za-z؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]+)/g, m;
+    el.textContent='';
+    while((m=re.exec(text))){
+      if(m[3]){ el.appendChild(document.createTextNode(m[3])); continue; }
+      var run=m[1]||m[2], body=run.replace(/\s+$/,''), tail=run.slice(body.length);
+      var b=document.createElement('bdi'); b.dir=m[1]?'rtl':'ltr'; b.textContent=body; el.appendChild(b);
+      if(tail) el.appendChild(document.createTextNode(tail));
+    }
+  }
+  function setTitle(h, title){
+    var t=String(title||''), ia=t.search(AR_RE), il=t.search(LA_RE);
+    if(ia>-1 && il>-1){
+      var arFirst=ia<il, cut=Math.max(ia,il);
+      var one=t.slice(0,cut).replace(/[\s|:\-–—]+$/,''), two=t.slice(cut).replace(/^[\s|:\-–—]+/,'');
+      if(one && two && !(arFirst?AR_RE:LA_RE).test(two)){
+        h.textContent='';
+        [[one,arFirst?'rtl':'ltr'],[two,arFirst?'ltr':'rtl']].forEach(function(x){
+          var s=document.createElement('span'); s.className='ln'; s.dir=x[1]; s.lang=x[1]==='rtl'?'ar':'en';
+          s.textContent=x[0]; h.appendChild(s);
+        });
+        return;
+      }
+    }
+    bidiText(h, t);
+  }
   function render(list){
     var grid=$('#agrid'), empty=$('#empty');
     grid.innerHTML='';
@@ -530,8 +569,8 @@ var RF = {
       } else { th.appendChild(ph()); }
       var body=document.createElement('div'); body.className='abody';
       if(a.date){ var t=document.createElement('time'); t.dateTime=a.date; t.textContent=fmtDate(a.date); body.appendChild(t); }
-      var h=document.createElement('h3'); h.dir='auto'; h.textContent=a.title||''; body.appendChild(h);
-      var p=document.createElement('p'); p.dir='auto'; p.textContent=a.excerpt||''; body.appendChild(p);
+      var h=document.createElement('h3'); h.dir='auto'; setTitle(h, a.title||''); body.appendChild(h);
+      var p=document.createElement('p'); p.dir='auto'; bidiText(p, a.excerpt||''); body.appendChild(p);
       var r=document.createElement('span'); r.className='read';
       r.innerHTML='<span></span><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
       r.firstChild.textContent=(lang==='ar')?I18N.read:READ_EN;
