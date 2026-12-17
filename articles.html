@@ -25,6 +25,12 @@
    │     Vercel Blob store (no database) and appear on the site right away.   │
    │     افتح /admin.html (أيقونة القفل الصغيرة أسفل الصفحة)، سجّل الدخول،      │
    │     املأ النموذج واضغط نشر. يظهر المقال على الموقع مباشرة.                  │
+   │                                                                          │
+   │  4) LINKEDIN NEWSLETTER, AUTOMATIC | نشرة لينكد إن تلقائياً:              │
+   │     New newsletter editions are pulled in by themselves from the         │
+   │     SociableKIT feed in CONFIG.linkedinFeed and shown as branded cards.  │
+   │     Keep the SociableKIT account active. | تظهر الإصدارات الجديدة         │
+   │     تلقائياً من SociableKIT ببطاقات الموقع. أبقِ الحساب فعّالاً.            │
    └──────────────────────────────────────────────────────────────────────────┘
 ============================================================================ -->
 <meta charset="UTF-8">
@@ -297,15 +303,17 @@ var CONFIG = {
   },
   waMsg : { en:'Hello Dr. Aysha, I read your articles and would like to get in touch.',
             ar:'مرحباً د. عائشة، قرأت مقالاتك وأرغب في التواصل.' },
-  /* ═══ LINKEDIN NEWSLETTER SYNC | مزامنة نشرة لينكد إن ════════════════════
-     Paste the Web app URL from the "linkedin-newsletter-sync.gs" script here
-     (it ends with /exec). New newsletter editions then appear automatically
-     every morning at 9:00, and the "Check for New Articles" button syncs
-     instantly. Setup steps are written at the top of that script file.
-     ضع هنا رابط Web app الخاص بسكربت المزامنة (ينتهي بـ /exec). بعدها تظهر
-     إصدارات النشرة الجديدة تلقائياً كل صباح الساعة 9:00، وزر «تحقق من
-     المقالات الجديدة» يزامن فوراً. خطوات الإعداد مكتوبة أعلى ملف السكربت.   */
+  /* ═══ ARTICLES ADDED FROM admin.html | مقالات لوحة التحكم ═══════════════ */
   feedUrl : '/api/articles',
+
+  /* ═══ LINKEDIN NEWSLETTER, AUTOMATIC | نشرة لينكد إن تلقائياً ════════════
+     The article list behind the SociableKIT LinkedIn-newsletter feed
+     (widget 25722814). New newsletter editions appear here automatically,
+     drawn as the site's own branded cards (no SociableKIT box is shown).
+     Keep the SociableKIT account active for this to keep updating.
+     Leave '' to turn it off. | يجلب إصدارات النشرة الجديدة تلقائياً ويعرضها
+     ببطاقات الموقع. يجب إبقاء حساب SociableKIT فعّالاً. اتركه '' لإيقافه.   */
+  linkedinFeed : 'https://data.accentapi.com/feed/25722814.json',
 
   /* Alternative (manual list): a Google Sheet published to the web as CSV
      with the columns date | title | excerpt | url | img. Used only when
@@ -432,8 +440,8 @@ var RF = {
       } else { th.appendChild(ph()); }
       var body=document.createElement('div'); body.className='abody';
       if(a.date){ var t=document.createElement('time'); t.dateTime=a.date; t.textContent=fmtDate(a.date); body.appendChild(t); }
-      var h=document.createElement('h3'); h.textContent=a.title||''; body.appendChild(h);
-      var p=document.createElement('p'); p.textContent=a.excerpt||''; body.appendChild(p);
+      var h=document.createElement('h3'); h.dir='auto'; h.textContent=a.title||''; body.appendChild(h);
+      var p=document.createElement('p'); p.dir='auto'; p.textContent=a.excerpt||''; body.appendChild(p);
       var r=document.createElement('span'); r.className='read';
       r.innerHTML='<span></span><svg class="flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
       r.firstChild.textContent=(lang==='ar')?I18N.read:READ_EN;
@@ -460,21 +468,52 @@ var RF = {
       var o={}; head.forEach(function(k,idx){o[k]=(r[idx]||'').trim()}); return o;
     }).filter(function(o){return o.title||o.url});
   }
-  /* Merge: feed rows + inline ARTICLES, de-duplicated by link (feed wins) */
+  /* Same article, same key, however LinkedIn encoded the link */
+  function key(a){
+    var s=String(a.url||a.title||'').split('#')[0];
+    if(/linkedin\.com/i.test(s)) s=s.split('?')[0];
+    try{ s=decodeURIComponent(s); }catch(e){}
+    return s.replace(/\/+$/,'').toLowerCase();
+  }
+  /* Merge: feed rows (admin first, then LinkedIn newsletter, newest first)
+     + inline ARTICLES, de-duplicated by link. When an inline article is also
+     in the feed, the inline one (with its own image and summary) is shown. */
   function merge(feed){
-    var seen={}, out=[];
+    var mine={}, seen={}, out=[];
+    ARTICLES.forEach(function(a){ var k=key(a); if(k && !mine[k]) mine[k]=a; });
     (feed||[]).concat(ARTICLES).forEach(function(a){
-      var k=(a.url||a.title||'').replace(/\/+$/,'');
-      if(k && !seen[k]){ seen[k]=1; out.push(a); }
+      var k=key(a);
+      if(k && !seen[k]){ seen[k]=1; out.push(mine[k]||a); }
     });
     return out;
+  }
+  /* SociableKIT LinkedIn-newsletter feed → the page's own article format */
+  function fromLinkedIn(j){
+    return ((j&&j.posts)||[]).map(function(p){
+      /* Summary: the article's opening paragraphs, skipping its short
+         heading and byline lines (those repeat the title). */
+      var doc=new DOMParser().parseFromString(String(p.description||''),'text/html'), parts=[];
+      doc.body.querySelectorAll('p,li,h1,h2,h3,h4,h5,h6,blockquote').forEach(function(el){
+        var t=el.textContent.replace(/\s+/g,' ').trim(); if(t) parts.push(t);
+      });
+      var long=parts.filter(function(t){return t.length>=40});
+      var ex=(long.length?long:parts).join(' ') || doc.body.textContent;
+      ex=ex.replace(/\s+/g,' ').trim(); if(ex.length>220) ex=ex.slice(0,217).replace(/\s+\S*$/,'')+'…';
+      return { img:p.thumbnail_url||p.thumbnail||'', title:String(p.title||'').replace(/\s+/g,' ').trim(),
+               excerpt:ex, url:p.link||'', date:'' };
+    }).filter(function(a){return a.url && a.title});
   }
   function fetchFeed(fresh){
     /* fresh=true (button): bypass every cache. Otherwise cache-bust hourly. */
     var d=new Date(), v=fresh?String(d.getTime()):(''+d.getFullYear()+d.getMonth()+d.getDate()+d.getHours());
     function u(x){return x+(x.indexOf('?')>-1?'&':'?')+'v='+v}
     var opt=fresh?{cache:'no-store'}:{};
-    if(CONFIG.feedUrl)  return fetch(u(CONFIG.feedUrl)+(fresh?'&sync=1':''),opt).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){return Array.isArray(j)?j:(j.articles||[])});
+    if(CONFIG.feedUrl || CONFIG.linkedinFeed){
+      var none=function(){return []};
+      var admin=CONFIG.feedUrl ? fetch(u(CONFIG.feedUrl),opt).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){return Array.isArray(j)?j:(j.articles||[])}).catch(none) : Promise.resolve([]);
+      var li=CONFIG.linkedinFeed ? fetch(u(CONFIG.linkedinFeed),opt).then(function(r){if(!r.ok)throw 0;return r.json()}).then(fromLinkedIn).catch(none) : Promise.resolve([]);
+      return Promise.all([admin,li]).then(function(r){return r[0].concat(r[1])});
+    }
     if(CONFIG.sheetUrl) return fetch(u(CONFIG.sheetUrl),opt).then(function(r){if(!r.ok)throw 0;return r.text()}).then(parseCSV);
     return null;
   }
